@@ -1,0 +1,12 @@
+#!/bin/bash
+# Refuses a push to main or staging until `pnpm verify` has passed for exactly these files, because GitHub does not run
+# the tests. `pnpm install` switches this on.
+set -euo pipefail
+passed="$(git rev-parse --git-common-dir)/verified"
+while read -r _ sha ref _; do
+  [[ $ref == refs/heads/main || $ref == refs/heads/staging ]] || continue
+  [[ $sha =~ ^0+$ ]] && continue # deletes the branch
+  grep -qx "$(git rev-parse "$sha^{tree}")" "$passed" 2> /dev/null && continue
+  echo "Not pushed: the tests have not passed for this version of ${ref#refs/heads/}. Commit everything, run 'pnpm verify' and push again." >&2
+  exit 1
+done

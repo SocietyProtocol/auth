@@ -1,0 +1,21 @@
+# Every setting in SSM Parameter Store, as /outpost/<environment>/auth/<line>. A deploy stops if one without "?" is missing.
+# common/ goes to auth and migrate. The rest goes only to the service it is named after.
+common/APP_ENV
+auth/AUTH_ORIGIN
+auth/WIKI_ORIGIN
+auth/FORUM_ORIGIN?
+auth/CHAIN_ID
+auth/RPC_URLS
+auth/AUTH_DATABASE_URL
+auth/AUTH_SIGNING_KEYS
+auth/AUTH_COOKIE_KEYS
+auth/WIKI_CLIENT_SECRET
+auth/FORUM_CLIENT_SECRET?
+auth/WALLETCONNECT_PROJECT_ID?
+auth/ENS_RPC_URL?
+auth/PROFILE_GATEWAY_URL?
+auth/PROFILE_GATEWAY_TOKEN?
+auth/LOG_LEVEL?
+migrate/AUTH_OWNER_DATABASE_URL
+cloudflared/TUNNEL_TOKEN
+postgres/POSTGRES_PASSWORD

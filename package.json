@@ -1,0 +1,39 @@
+{
+  "name": "outpost-auth",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath infra/hooks || true",
+    "build": "node src/build.ts",
+    "check": "tsc -p .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "quick": "infra/verify.sh quick",
+    "verify": "infra/verify.sh",
+    "stack": "docker compose -f infra/compose.dev.yml"
+  },
+  "dependencies": {
+    "@walletconnect/ethereum-provider": "2.26.2",
+    "oidc-provider": "9.16.4",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "viem": "2.58.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@foundry-rs/anvil": "1.7.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.12.4",
+    "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
+    "jose": "6.3.1",
+    "openid-client": "6.9.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

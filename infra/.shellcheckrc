@@ -1,0 +1,3 @@
+# Reviewed: single quotes are on purpose (expanded inside a container), and the server file is not in the repo
+disable=SC2016,SC1091
+external-sources=true

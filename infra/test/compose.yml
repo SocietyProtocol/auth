@@ -1,0 +1,27 @@
+# The tests with a database of their own, which lives in memory and is gone afterwards. Both share one network without a
+# way out, so no test can reach a live service.
+services:
+  postgres:
+    image: postgres:18
+    command: >-
+      postgres -p 15435 -c max_connections=400
+      -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+    environment:
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=und --encoding=UTF8
+    tmpfs: ['/var/lib/postgresql']
+    networks: [closed]
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-p', '15435', '-U', 'postgres']
+      interval: 500ms
+      timeout: 3s
+      retries: 60
+  tests:
+    build: { context: ../.., dockerfile: infra/test/Dockerfile }
+    network_mode: service:postgres
+    init: true
+    shm_size: 1gb
+    depends_on:
+      postgres: { condition: service_healthy }
+networks:
+  closed: { internal: true }

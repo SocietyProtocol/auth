@@ -1,0 +1,84 @@
+# Deploys the login service. Starts only by hand: Actions > Deploy > Run workflow. The commit is the one you have read on
+# your own machine: everything that runs here comes from it, and not from whatever is on the branch at that moment.
+#   Branch staging: builds it and puts it on staging. The tests run before the push, on the computer of whoever pushes:
+#   infra/hooks/pre-push.
+#   Branch main: puts a release that ran on staging on production.
+# AWS checks who asks (infra/tofu/access.tf in the wiki repo): this repo and file, the right branch and the person.
+name: Deploy
+run-name: Deploy ${{ inputs.commit }} (${{ github.ref_name }})
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit you have read, all 40 characters (git rev-parse HEAD)
+        required: true
+        type: string
+      release:
+        description: Only for production, on main. The release to deploy (sha256:…, from the summary of a staging run)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+  COMMIT: ${{ inputs.commit }}
+
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-24.04 # x86, like the servers
+    timeout-minutes: 60
+    concurrency: staging-auth
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ENVIRONMENT: staging
+    steps:
+      - name: A whole commit id, not a branch that can move?
+        run: "[[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo 'Give all 40 characters: git rev-parse HEAD' >&2; exit 1; }"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - name: Build
+        run: infra/github/build.sh
+      - name: Push
+        id: push
+        run: infra/github/push.sh
+      - name: Deploy
+        run: infra/github/deploy.sh "$RELEASE"
+        env: &release
+          RELEASE: ${{ steps.push.outputs.release }}
+      - name: Allow for production
+        run: infra/github/marks.sh live "$RELEASE"
+        env: *release
+
+  production:
+    # Not a re-run: for AWS that still comes from whoever started the first one, but anyone with write access can click it.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    concurrency: production-auth
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ENVIRONMENT: production
+      RELEASE: ${{ inputs.release }}
+    steps:
+      - name: A whole commit id, not a branch that can move?
+        run: "[[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo 'Give all 40 characters: git rev-parse HEAD' >&2; exit 1; }"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - name: Ran on staging?
+        run: infra/github/marks.sh check "$RELEASE"
+      - name: Deploy
+        run: infra/github/deploy.sh "$RELEASE"
+      - name: Keep its images
+        run: infra/github/marks.sh live "$RELEASE"

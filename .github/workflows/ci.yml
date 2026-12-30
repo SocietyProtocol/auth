@@ -1,0 +1,29 @@
+# On pull requests: the quick tests and the deployment files. The browser tests, the built files and the image run in
+# `pnpm verify`, on the computer of whoever pushes to main or staging: infra/hooks/pre-push
+name: CI
+on:
+  pull_request:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile # for check.sh; the tests have their own in a container
+      - run: pnpm quick
+      - run: infra/check.sh

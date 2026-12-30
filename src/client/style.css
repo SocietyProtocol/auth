@@ -1,0 +1,269 @@
+@font-face {
+  font-family: Inter;
+  src: url('./font/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --back: light-dark(#f4f5f6, #15181a);
+  --card: light-dark(#ffffff, #1d2124);
+  --soft: light-dark(#f4f5f6, #262b2f);
+  --line: light-dark(#d5d9dc, #3a4146);
+  --edge: light-dark(#7d868c, #7f8a91);
+  --text: light-dark(#1b1f22, #e8ebed);
+  --quiet: light-dark(#545d63, #a9b2b8);
+  --teal: light-dark(#2f6b7c, #6fa5b6);
+  --on-teal: light-dark(#ffffff, #11181b);
+  --bad: light-dark(#a3261c, #f0a097);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  background: var(--back);
+  color: var(--text);
+  font:
+    1rem/1.55 Inter,
+    system-ui,
+    sans-serif;
+}
+
+header,
+main {
+  max-width: 30rem;
+  margin: 0 auto;
+}
+
+header {
+  margin-bottom: 1rem;
+  color: var(--quiet);
+}
+
+header,
+h1,
+h2 {
+  letter-spacing: 0.02em;
+}
+
+main {
+  padding: 2rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--teal);
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+textarea {
+  font:
+    0.85rem/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+
+.address {
+  padding: 0.1rem 0.35rem;
+  background: var(--soft);
+  border-radius: 0.25rem;
+}
+
+.quiet {
+  margin: 1.5rem 0 0;
+}
+
+ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+#list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.links li {
+  margin-bottom: 0.5rem;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--teal);
+  color: var(--on-teal);
+  border: 1px solid var(--teal);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.second,
+#list button {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--edge);
+}
+
+#list button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: start;
+}
+
+button.second:hover,
+#list button:hover {
+  background: var(--soft);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+#list img,
+#list .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.4rem;
+}
+
+#list .icon {
+  background: var(--teal);
+}
+
+#pairing svg {
+  display: block;
+  width: 100%;
+  max-width: 18rem;
+  margin: 0 auto 1rem;
+  /* Readers need dark on light, also in the dark theme. */
+  background: #fff;
+  border-radius: 0.5rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+/* Kept in the page so that screen readers announce new text, but without a gap. */
+#status:empty,
+#error:empty {
+  margin: 0;
+}
+
+#error {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.request {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--soft);
+  border-radius: 0.5rem;
+}
+
+dl,
+.request p {
+  margin: 0;
+}
+
+dl div {
+  margin-bottom: 0.75rem;
+}
+
+dt {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+details {
+  margin-top: 0.75rem;
+}
+
+summary {
+  color: var(--teal);
+  cursor: pointer;
+}
+
+pre {
+  max-height: 20rem;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  background: var(--soft);
+  border-radius: 0.5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+label {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  body {
+    padding: 1rem 0.75rem;
+  }
+
+  main {
+    padding: 1.25rem;
+  }
+}

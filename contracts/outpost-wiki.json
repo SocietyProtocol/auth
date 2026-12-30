@@ -1,0 +1,231 @@
+{
+  "about": "What the wiki relies on in the login service. The same file is in both repos: contracts/outpost-wiki.json in the login repo, docs/login-contract.json in the wiki repo. Only add to it. The addresses are placeholders.",
+  "auth": "https://auth.example.org",
+  "wiki": "https://wiki.example.org",
+  "discovery": {
+    "path": "/.well-known/openid-configuration",
+    "issuer": "https://auth.example.org",
+    "authorization_endpoint": "https://auth.example.org/auth",
+    "token_endpoint": "https://auth.example.org/token",
+    "userinfo_endpoint": "https://auth.example.org/me",
+    "jwks_uri": "https://auth.example.org/jwks",
+    "end_session_endpoint": "https://auth.example.org/session/end"
+  },
+  "client": {
+    "id": "outpost-wiki",
+    "callback": "/auth/callback",
+    "afterSignOut": "/",
+    "scope": "openid profile",
+    "tokenAuthMethod": "client_secret_basic",
+    "idTokenAlg": "RS256"
+  },
+  "signRequests": {
+    "path": "/api/sign-requests",
+    "request": {
+      "actor": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "typedData": {
+        "domain": {
+          "name": "Society Protocol Wiki",
+          "version": "1",
+          "chainId": 31337
+        },
+        "types": {
+          "SubmitProposal": [
+            {
+              "name": "repo",
+              "type": "string"
+            },
+            {
+              "name": "proposal",
+              "type": "string"
+            },
+            {
+              "name": "baseCommit",
+              "type": "string"
+            },
+            {
+              "name": "filesHash",
+              "type": "bytes32"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            },
+            {
+              "name": "expiry",
+              "type": "uint48"
+            }
+          ]
+        },
+        "primaryType": "SubmitProposal",
+        "message": {
+          "nonce": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "expiry": 1900000000,
+          "repo": "example/wiki",
+          "proposal": "01J9X4K8M2P5Q7R9S1T3V5W7Y9",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "filesHash": "0x2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      },
+      "summary": {
+        "title": "Submit a change",
+        "lines": [
+          {
+            "label": "Page",
+            "value": "Lighthouse"
+          }
+        ],
+        "detailsUrl": "https://wiki.example.org/proposals/1"
+      },
+      "returnUrl": "https://wiki.example.org/proposals/1/signed",
+      "expiresAt": "2030-01-01T00:00:00.000Z"
+    },
+    "created": {
+      "status": 201,
+      "fields": ["id", "url"],
+      "url": "https://auth.example.org/sign/<id>"
+    },
+    "collected": {
+      "status": 200,
+      "fields": ["id", "actor", "signature", "signedAt", "expiresAt"]
+    }
+  },
+  "messages": {
+    "SubmitProposal": {
+      "typedData": {
+        "domain": {
+          "name": "Society Protocol Wiki",
+          "version": "1",
+          "chainId": 31337
+        },
+        "types": {
+          "SubmitProposal": [
+            {
+              "name": "repo",
+              "type": "string"
+            },
+            {
+              "name": "proposal",
+              "type": "string"
+            },
+            {
+              "name": "baseCommit",
+              "type": "string"
+            },
+            {
+              "name": "filesHash",
+              "type": "bytes32"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            },
+            {
+              "name": "expiry",
+              "type": "uint48"
+            }
+          ]
+        },
+        "primaryType": "SubmitProposal",
+        "message": {
+          "nonce": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "expiry": 1900000000,
+          "repo": "example/wiki",
+          "proposal": "01J9X4K8M2P5Q7R9S1T3V5W7Y9",
+          "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "filesHash": "0x2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      },
+      "hash": "0x6c86222cea1bc8b4a362de481f26c1356a7f4f0cd3df6c13533ebd7e8f9c6be5"
+    },
+    "MergeProposal": {
+      "typedData": {
+        "domain": {
+          "name": "Society Protocol Wiki",
+          "version": "1",
+          "chainId": 31337
+        },
+        "types": {
+          "MergeProposal": [
+            {
+              "name": "repo",
+              "type": "string"
+            },
+            {
+              "name": "proposal",
+              "type": "string"
+            },
+            {
+              "name": "headCommit",
+              "type": "string"
+            },
+            {
+              "name": "resultHash",
+              "type": "bytes32"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            },
+            {
+              "name": "expiry",
+              "type": "uint48"
+            }
+          ]
+        },
+        "primaryType": "MergeProposal",
+        "message": {
+          "nonce": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "expiry": 1900000000,
+          "repo": "example/wiki",
+          "proposal": "01J9X4K8M2P5Q7R9S1T3V5W7Y9",
+          "headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "resultHash": "0x2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      },
+      "hash": "0x5d7a2986f3a6d16169848d7e426c9df717250e33e3a0de1a8f5a0ab8d16f19bd"
+    },
+    "AdminAction": {
+      "typedData": {
+        "domain": {
+          "name": "Society Protocol Wiki",
+          "version": "1",
+          "chainId": 31337
+        },
+        "types": {
+          "AdminAction": [
+            {
+              "name": "action",
+              "type": "string"
+            },
+            {
+              "name": "details",
+              "type": "string"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            },
+            {
+              "name": "expiry",
+              "type": "uint48"
+            }
+          ]
+        },
+        "primaryType": "AdminAction",
+        "message": {
+          "nonce": "0x1111111111111111111111111111111111111111111111111111111111111111",
+          "expiry": 1900000000,
+          "action": "block.change",
+          "details": "Block a wallet for spam"
+        }
+      },
+      "hash": "0xf48d285b5911f970fb9edd70b2ac71c003b88c1e1ff9216101d8f469f6f937db"
+    }
+  },
+  "pictures": {
+    "path": "/avatar/<address>",
+    "visitorHeader": "outpost-visitor",
+    "perVisitor": 600
+  }
+}

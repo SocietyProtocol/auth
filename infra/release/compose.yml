@@ -1,0 +1,98 @@
+# The login service and its database. Whoever controls it can sign in as anybody, to every client. So nothing else is in
+# this stack, and in production it has a server of its own. The server fills env/ from SSM: one file for each service in
+# settings.txt.
+name: outpost-auth
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  pids_limit: 256
+  stop_grace_period: 35s
+  logging:
+    driver: local
+    options: { max-size: 10m, max-file: '5' }
+
+services:
+  auth:
+    <<: *service
+    image: ${AUTH_IMAGE:?}
+    env_file:
+      - { path: env/common.env, format: raw }
+      - { path: env/auth.env, format: raw }
+    environment:
+      TRUSTED_PROXIES: '1' # Cloudflare adds the visitor's address last
+    networks: [front, db-auth]
+    mem_limit: 192m # measured: 99 MB at most during 4,000 sign-ins, 40 at the same time (a rehearsal in the wiki repo)
+    depends_on: { postgres: { condition: service_healthy } }
+    # Ready when it can reach its database
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch(`http://127.0.0.1:$${process.env.PORT}/readyz`).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+      start_interval: 2s
+
+  # Runs once per deploy, before the service changes: before-deploy.sh
+  migrate:
+    <<: *service
+    profiles: [migrate]
+    restart: 'no'
+    image: ${AUTH_IMAGE}
+    command: [node, --enable-source-maps, migrate.js]
+    env_file:
+      - { path: env/common.env, format: raw }
+      - { path: env/migrate.env, format: raw }
+    networks: [db-migrate]
+    mem_limit: 256m
+    depends_on: { postgres: { condition: service_healthy } }
+
+  postgres:
+    <<: *service
+    image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    user: postgres
+    command: postgres -c shared_buffers=32MB -c max_connections=30
+    env_file: [{ path: env/postgres.env, format: raw }] # POSTGRES_PASSWORD
+    volumes: ['postgres:/var/lib/postgresql'] # version 18 changed this path
+    networks: [db-auth, db-migrate]
+    tmpfs: [/tmp, /var/run/postgresql]
+    shm_size: 64m
+    mem_limit: 192m # measured: 77 MB at the same time
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 60s
+
+  # Which hostname goes to which service is set in the Cloudflare dashboard; see docs/runbooks/first-setup.md in the wiki repo
+  cloudflared:
+    <<: *service
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 run
+    env_file: [{ path: env/cloudflared.env, format: raw }]
+    networks: [front]
+    mem_limit: 96m
+    healthcheck:
+      test: [CMD, cloudflared, tunnel, --metrics, '127.0.0.1:20241', ready]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+
+# One network for each service that uses the database, without a way out.
+networks:
+  front:
+  db-auth: { internal: true }
+  db-migrate: { internal: true }
+
+volumes:
+  postgres:

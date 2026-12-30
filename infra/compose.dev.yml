@@ -1,0 +1,17 @@
+# A database for tests on this computer: pnpm stack up -d --wait
+name: outpost-auth-dev
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=und --encoding=UTF8
+    ports: ['127.0.0.1:15435:5432']
+    volumes: ['postgres:/var/lib/postgresql'] # version 18 changed this path
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 1s
+      timeout: 3s
+      retries: 60
+volumes:
+  postgres:
