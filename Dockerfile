@@ -14,6 +14,5 @@ FROM base
 ARG BUILD_ID=unknown
 ENV NODE_ENV=production BUILD_ID=$BUILD_ID PORT=14100
 USER node
-HEALTHCHECK --interval=15s --timeout=4s --start-period=30s CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/healthz`).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 COPY --from=build /app/dist ./
 CMD ["node", "--enable-source-maps", "main.js"]
