@@ -49,6 +49,7 @@ services:
   # Runs once per deploy, before the service changes: before-deploy.sh
   migrate:
     <<: *service
+    init: true # so that a migration that is cut short really ends
     profiles: [migrate]
     restart: 'no'
     image: ${AUTH_IMAGE}

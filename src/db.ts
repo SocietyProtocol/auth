@@ -25,6 +25,8 @@ export async function migrate(url: string): Promise<string[]> {
   await client.connect();
   const done: string[] = [];
   try {
+    // When this job is stopped, its query ends too. Or it would go on and keep the next deploy waiting for the lock.
+    await client.query(`SET client_connection_check_interval = '5s'`);
     await client.query(`SELECT pg_advisory_lock(hashtext('outpost-migrate'))`);
     await client.query(
       `CREATE TABLE IF NOT EXISTS public.migrations (name text PRIMARY KEY, sql text NOT NULL, at timestamptz NOT NULL DEFAULT now())`,
