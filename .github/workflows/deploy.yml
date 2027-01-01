@@ -30,7 +30,7 @@ jobs:
   staging:
     if: github.ref == 'refs/heads/staging'
     runs-on: ubuntu-24.04 # x86, like the servers
-    timeout-minutes: 60
+    timeout-minutes: 120 # longer than infra/github/deploy.sh waits
     concurrency: staging-auth
     permissions:
       contents: read
@@ -61,7 +61,7 @@ jobs:
     # Not a re-run: for AWS that still comes from whoever started the first one, but anyone with write access can click it.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120
     concurrency: production-auth
     permissions:
       contents: read
