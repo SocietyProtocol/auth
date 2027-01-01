@@ -2,6 +2,8 @@
 # this stack, and in production it has a server of its own. The server fills env/ from SSM: one file for each service in
 # settings.txt.
 name: outpost-auth
+# A deploy waits this many seconds for the services to be healthy, then goes back. outpost-release in the wiki repo reads it.
+x-start-limit: 120
 
 x-service: &service
   restart: unless-stopped
@@ -14,6 +16,13 @@ x-service: &service
   logging:
     driver: local
     options: { max-size: 10m, max-file: '5' }
+
+# Each check starts a program in the container, so they are frequent only until the first success.
+x-check: &check
+  interval: 5m
+  retries: 3
+  start_period: 10m # longer than x-start-limit, or a deploy could miss a service that became ready late
+  start_interval: 3s
 
 services:
   auth:
@@ -29,20 +38,18 @@ services:
     depends_on: { postgres: { condition: service_healthy } }
     # Ready when it can reach its database
     healthcheck:
+      <<: *check
       test:
         - CMD
         - node
         - -e
         - fetch(`http://127.0.0.1:$${process.env.PORT}/readyz`).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))
-      interval: 10s
       timeout: 5s
-      retries: 6
-      start_period: 60s
-      start_interval: 2s
 
   # Runs once per deploy, before the service changes: before-deploy.sh
   migrate:
     <<: *service
+    init: true # so that a migration that is cut short really ends
     profiles: [migrate]
     restart: 'no'
     image: ${AUTH_IMAGE}
@@ -66,11 +73,9 @@ services:
     shm_size: 64m
     mem_limit: 192m # measured: 77 MB at the same time
     healthcheck:
+      <<: *check
       test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
-      interval: 5s
       timeout: 3s
-      retries: 12
-      start_period: 60s
 
   # Which hostname goes to which service is set in the Cloudflare dashboard; see docs/runbooks/first-setup.md in the wiki repo
   cloudflared:
@@ -81,12 +86,9 @@ services:
     networks: [front]
     mem_limit: 96m
     healthcheck:
+      <<: *check
       test: [CMD, cloudflared, tunnel, --metrics, '127.0.0.1:20241', ready]
-      interval: 30s
       timeout: 5s
-      retries: 3
-      start_period: 30s
-      start_interval: 2s
 
 # One network for each service that uses the database, without a way out.
 networks:

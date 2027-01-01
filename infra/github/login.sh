@@ -8,5 +8,9 @@ export AWS_ROLE_ARN=arn:aws:iam::$AWS_ACCOUNT_ID:role/outpost-$ENVIRONMENT-auth-
 export REGISTRY=${REGISTRY:-$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/outpost/auth} # another one only in the rehearsal
 AWS_WEB_IDENTITY_TOKEN_FILE=$(mktemp)
 export AWS_WEB_IDENTITY_TOKEN_FILE
-curl --fail --silent --show-error --header "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
-  "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq --raw-output --exit-status .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+sign_in() { # again before the hour is over, in a step that may take longer
+  rm -rf ~/.aws/cli/cache # or it goes on with the hour that has already begun
+  curl --fail --silent --show-error --retry 5 --header "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+    "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq --raw-output --exit-status .value > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+}
+sign_in

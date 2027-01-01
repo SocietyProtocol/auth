@@ -13,9 +13,11 @@ services:
     networks: [closed]
     healthcheck:
       test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-p', '15435', '-U', 'postgres']
-      interval: 500ms
+      interval: 5m
       timeout: 3s
-      retries: 60
+      retries: 3
+      start_period: 1m
+      start_interval: 500ms
   tests:
     build: { context: ../.., dockerfile: infra/test/Dockerfile }
     network_mode: service:postgres

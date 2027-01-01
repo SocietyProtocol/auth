@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 . ./database.sh
-docker compose up --detach --wait postgres
+docker compose up --detach --wait --wait-timeout 300 postgres
 
 role auth_owner "$(setting migrate AUTH_OWNER_DATABASE_URL)"
 role auth_app "$(setting auth AUTH_DATABASE_URL)"

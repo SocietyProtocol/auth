@@ -21,7 +21,7 @@ if [[ ! $quick ]]; then
   quietly 'Image' docker build --quiet -t outpost-auth:verify . & image=$!
 fi
 quietly 'Preparing' "${compose[@]}" build tests
-quietly 'Preparing' "${compose[@]}" up --detach --wait postgres
+quietly 'Preparing' "${compose[@]}" up --detach --wait --wait-timeout 60 postgres
 [[ $quick || $tested == "$(version)" ]] || { echo 'The files changed while they were copied.' >&2; exit 1; }
 echo "== Prepared: $SECONDS s"
 failed=
