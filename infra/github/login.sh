@@ -3,7 +3,7 @@
 # the rest from these variables, so no action from someone else sees the token. Names follow infra/tofu in the wiki repo.
 [[ $ENVIRONMENT =~ ^(staging|production)$ ]] || { echo 'ENVIRONMENT must be staging or production' >&2; exit 2; }
 [[ -n ${AWS_REGION:-} && -n ${AWS_ACCOUNT_ID:-} ]] ||
-  { echo 'The repo variable AWS_REGION or AWS_ACCOUNT_ID is missing. See docs/runbooks/github-setup.md in the wiki repo' >&2; exit 1; }
+  { echo 'The repo variable AWS_REGION or the repo secret AWS_ACCOUNT_ID is missing. See docs/runbooks/github-setup.md in the wiki repo' >&2; exit 1; }
 export AWS_ROLE_ARN=arn:aws:iam::$AWS_ACCOUNT_ID:role/outpost-$ENVIRONMENT-auth-deploy
 export REGISTRY=${REGISTRY:-$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/outpost/auth} # another one only in the rehearsal
 AWS_WEB_IDENTITY_TOKEN_FILE=$(mktemp)
